@@ -117,7 +117,7 @@ textarea.output{padding-top:10px}
 <label class="option"><input id="h3ImageBlock" type="checkbox">Add image wrapper to H3 blocks</label>
 <label class="option"><input id="skipEmpty" type="checkbox" checked>Skip empty tags</label>
 <label class="option"><input id="prettyFormat" type="checkbox" checked>Pretty formatted output</label>
-<label class="option"><input id="simpleHTML" type="checkbox">Simple HTML only (no divs / classes)</label>
+<label class="option"><input id="simpleHTML" type="checkbox" checked>Simple HTML only (no divs / classes)</label>
 </div>
 <div class="link-tools">
   <label class="link-switch">Ahref Links<input id="checkAhref" type="checkbox" role="switch" aria-controls="output"></label>
@@ -271,7 +271,7 @@ const anchors = 'a[href],a[data-original-href]';
 function linkReport(){
     const rows = [...inputEditor.querySelectorAll(anchors)].map(a=>{
         const {title,original,status,cleaned} = inspectLink(a);
-        return '<tr>'+[title,original,status,cleaned || '—'].map(v=>'<td>'+escapeHTML(v)+'</td>').join('')+'</tr>';
+        return '<tr>'+[title,original,status,cleaned || '—'].map((v,i)=> (i===2 && status==='Hidden — removed' ? '<td style="background-color:#fee2e2;color:#991b1b">' : '<td>')+escapeHTML(v)+'</td>').join('')+'</tr>';
     });
     if(!rows.length) return '';
     return ['<table class="link-report">','<thead><tr><th>Title / anchor text</th><th>Full original URL</th><th>Status</th><th>Final URL</th></tr></thead>','<tbody>',...rows,'</tbody>','</table>'].join('\n');
