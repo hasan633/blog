@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -72,6 +73,7 @@ textarea.output{width:100%;min-height:560px;max-height:650px;resize:vertical;bor
 .preview-content table{width:100%;border-collapse:collapse}
 .preview-content th,.preview-content td{border:1px solid #d1d5db;padding:8px}
 .preview-content .link-report{overflow-wrap:anywhere;text-align:left}
+.preview-content .link-report tr.hidden-removed > td{background-color:#fee2e2;color:#991b1b}
 @media(max-width:900px){body{padding:14px}.grid,.options{grid-template-columns:1fr}}
 body .link-tools{display:flex;justify-content:flex-end;padding:8px 18px 0}
 .link-switch{display:inline-flex;align-items:center;gap:9px;min-height:36px;font-size:13px;font-weight:600;color:#374151;cursor:pointer}
@@ -271,7 +273,8 @@ const anchors = 'a[href],a[data-original-href]';
 function linkReport(){
     const rows = [...inputEditor.querySelectorAll(anchors)].map(a=>{
         const {title,original,status,cleaned} = inspectLink(a);
-        return '<tr>'+[title,original,status,cleaned || '—'].map((v,i)=> (i===2 && status==='Hidden — removed' ? '<td style="background-color:#fee2e2;color:#991b1b">' : '<td>')+escapeHTML(v)+'</td>').join('')+'</tr>';
+        const row = status==='Hidden — removed' ? '<tr class="hidden-removed" style="background-color:#fee2e2;color:#991b1b">' : '<tr>';
+        return row+[title,original,status,cleaned || '—'].map(v=>'<td>'+escapeHTML(v)+'</td>').join('')+'</tr>';
     });
     if(!rows.length) return '';
     return ['<table class="link-report">','<thead><tr><th>Title / anchor text</th><th>Full original URL</th><th>Status</th><th>Final URL</th></tr></thead>','<tbody>',...rows,'</tbody>','</table>'].join('\n');
