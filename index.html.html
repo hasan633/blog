@@ -73,6 +73,15 @@ textarea.output{width:100%;min-height:560px;max-height:650px;resize:vertical;bor
 .preview-content th,.preview-content td{border:1px solid #d1d5db;padding:8px}
 .preview-content .link-report{overflow-wrap:anywhere;text-align:left}
 @media(max-width:900px){body{padding:14px}.grid,.options{grid-template-columns:1fr}}
+body .link-tools{display:flex;justify-content:flex-end;padding:8px 18px 0}
+.link-switch{display:inline-flex;align-items:center;gap:9px;min-height:36px;font-size:13px;font-weight:600;color:#374151;cursor:pointer}
+.link-switch input{appearance:none;display:block;width:40px;height:23px;border:0;border-radius:20px;background:#8491a3;cursor:pointer;transition:background .18s}
+.link-switch input::before{content:"";display:block;width:17px;height:17px;margin:3px;border-radius:50%;background:white;transition:transform .18s}
+.link-switch input:checked{background:#087d70}
+.link-switch input:checked::before{transform:translateX(17px)}
+.link-switch input:focus-visible{outline:2px solid #087d70;outline-offset:3px}
+textarea.output{padding-top:10px}
+@media(max-width:540px){.card-head{flex-wrap:wrap}.card-head .actions{gap:6px}.actions button{padding:10px}}
 </style>
 </head>
 <body>
@@ -109,9 +118,11 @@ textarea.output{width:100%;min-height:560px;max-height:650px;resize:vertical;bor
 <label class="option"><input id="skipEmpty" type="checkbox" checked>Skip empty tags</label>
 <label class="option"><input id="prettyFormat" type="checkbox" checked>Pretty formatted output</label>
 <label class="option"><input id="simpleHTML" type="checkbox">Simple HTML only (no divs / classes)</label>
-<label class="option"><input id="checkAhref" type="checkbox">Check Ahref link</label>
 </div>
-<textarea id="output" class="output" placeholder="Converted HTML will appear here..."></textarea>
+<div class="link-tools">
+  <label class="link-switch">Ahref Links<input id="checkAhref" type="checkbox" role="switch" aria-controls="output"></label>
+</div>
+<textarea aria-label="Output" id="output" class="output" placeholder="Converted HTML will appear here..."></textarea>
 </div>
 </div>
 <div class="card preview">
