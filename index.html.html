@@ -8,960 +8,578 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">
-    <meta name="google-site-verification" content="U1rJp4uHVJi3YZUp8BL_xPLM8KDj2bos6SeNN02m6gA" />
+<meta name="google-site-verification" content="U1rJp4uHVJi3YZUp8BL_xPLM8KDj2bos6SeNN02m6gA" />
 <title>Content to Blog HTML Converter by HASAN</title>
 <style>
-a {
-    color: #009688;
-}  
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial, Helvetica, sans-serif;
+a{color:#2159cd}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:#f4f6f8;color:#111827;padding:28px}
+.app{max-width:1280px;margin:0 auto}
+.header{background:#111827;color:#fff;padding:24px;border-radius:18px;margin-bottom:20px}
+.header h1{font-size:26px;margin-bottom:8px}
+.header p{color:#d1d5db;line-height:1.5;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 10px 25px rgba(0,0,0,.05);overflow:hidden}
+.card-head{padding:16px 18px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-head h2{font-size:18px}
+.img_box{width:100%;min-height:140px;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;background:#f9fafb;margin:18px 0;display:flex;align-items:center;justify-content:center}
+.img_box img{width:100%;height:100%;object-fit:cover;display:block}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+button,.file-label{border:none;background:#111827;color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+button.secondary{background:#374151}
+button.green{background:#15803d}
+button.blue{background:#1d4ed8}
+button.red{background:#dc2626}
+button.light{background:#e5e7eb;color:#111827}
+input[type=file]{display:none}
+.editor{min-height:560px;max-height:650px;overflow:auto;padding:20px;outline:none;line-height:1.65}
+.editor:empty:before{content:"Paste your Google Docs or Word content here...";color:#9ca3af}
+.editor h1,.editor h2,.editor h3{margin:16px 0 8px}
+.editor p{margin:10px 0}
+.editor ul{margin:10px 0 10px 24px}
+.editor table{width:100%;border-collapse:collapse;margin:14px 0}
+.editor th,.editor td{border:1px solid #d1d5db;padding:8px}
+textarea.output{width:100%;min-height:560px;max-height:650px;resize:vertical;border:0;outline:none;padding:20px;font-size:13px;line-height:1.55;font-family:Consolas,Monaco,monospace;color:#00e676;background:#0b0f14}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 18px;border-bottom:1px solid #e5e7eb}
+.option{display:flex;align-items:center;gap:9px;font-size:13px;color:#374151}
+.option input{width:16px;height:16px}
+.small-note{padding:12px 18px;font-size:12px;color:#6b7280;border-bottom:1px solid #e5e7eb;background:#f9fafb;line-height:1.5}
+.toast{position:fixed;bottom:24px;right:24px;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;display:none;box-shadow:0 10px 25px rgba(0,0,0,.25);font-size:13px}
+.preview{margin-top:20px}
+.preview-content{padding:20px;background:#fff;line-height:1.65;max-height:420px;overflow:auto}
+.preview-content .main_banner_content,.preview-content .inner_post_content_block{border:1px solid #e5e7eb;padding:14px;margin-bottom:14px;border-radius:12px}
+.preview-content table{width:100%;border-collapse:collapse}
+.preview-content th,.preview-content td{border:1px solid #d1d5db;padding:8px}
+.preview-content .link-report{overflow-wrap:anywhere;text-align:left}
+@media(max-width:900px){body{padding:14px}.grid,.options{grid-template-columns:1fr}}
+</style>
+<style>
+*{font-family:Inter,Arial,sans-serif}
+body{padding:0 5% 44px;background:#f1f6ff;color:#102349}
+nav,header,footer,nav b,h2,nav span,footer label{display:flex;align-items:center}
+nav,header,footer{justify-content:space-between}
+nav{height:74px;border-bottom:1px solid #d6e3f3}
+nav b{font-size:19px;letter-spacing:-.6px;gap:10px}
+nav i{background:#2057d8;color:white;display:grid;place-items:center;width:36px;height:36px;border-radius:10px}
+nav i svg{width:24px;height:24px}
+nav small,nav span,footer{font-size:13px;font-weight:400;color:#576983;letter-spacing:0}
+nav a{text-decoration:none;font-weight:bold;color:#2057d8}
+nav em{background:#306ae4;border-radius:50%;width:7px;height:7px;margin-right:8px}
+header{margin:32px 0 26px}
+h1{font-size:34px;letter-spacing:-1.4px}
+header p{margin-top:7px;color:#576983;font-size:15px}
+button,.file-label{background:white;color:#314361;border:1px solid #d9e4f4;font-weight:600;padding:8px 12px;border-radius:8px}
+button.light{background:transparent;color:#586c88;border-color:transparent}
+button.green{color:white;background:#2057d8;padding:14px 22px;border:0;font-size:15px;gap:16px;border-radius:10px}
+button.blue,button.secondary{background:#1e345b;color:white;border-color:#465a7a}
+button.blue{background:#deecff;color:#173f9f;border-color:transparent}
+button:hover,.file-label:hover{filter:brightness(.93)}
+.card{border-radius:15px;border-color:#d9e4f4;box-shadow:0 3px 6px #25345605}
+.card-head{height:66px;padding:14px 21px}
+h2,.card-head h2{font-size:17px;gap:10px;letter-spacing:-.3px}
+h2 svg{color:#225de0;width:21px;height:21px}
+.small-note{display:none}
+.editor,textarea.output{height:345px;min-height:345px;display:block;padding:23px 25px;line-height:1.7;overflow-wrap:anywhere}
+.editor{color:#34415b;font-size:16px}
+.editor h2{display:block;margin-top:0;font-size:25px;letter-spacing:-.7px;color:#0f2345}
+.editor a{color:#1855c1}
+.grid>.card+ .card,textarea.output{background:#0d1c3c;color:#f7fbff}
+.grid>.card+ .card .card-head{border-color:#2d4166}
+.grid>.card+ .card svg{color:#87bdff}
+.grid>.card+ .card button svg{color:inherit}
+textarea.output{color:#b7d8ff;font:14px/1.7 Consolas,'DejaVu Sans Mono',monospace;resize:none}
+footer{border-top:1px solid #dfeaf6;height:52px;padding:0 22px}
+textarea+footer{border-color:#2d4166;color:#bbcdea}
+footer label{color:white;gap:9px;cursor:pointer}
+footer input{appearance:none;background:#506688;border-radius:16px;width:34px;height:20px;padding:3px;cursor:pointer}
+footer input:before{content:"";display:block;width:14px;height:14px;background:white;border-radius:50%}
+footer input:checked{background:#4177eb}
+footer input:checked:before{margin-left:14px}
+.settings{margin-top:20px;padding:21px 24px}
+.options{grid-template-columns:repeat(3,1fr);gap:17px;padding:18px 0 2px;border:0}
+.option{font-size:14px;cursor:pointer}
+.option input{accent-color:#2057d8}
+@media(max-width:900px){.options{grid-template-columns:1fr 1fr}nav span{display:none}}
+@media(max-width:650px){header{align-items:start;flex-direction:column;gap:16px}h1{font-size:28px}.options{grid-template-columns:1fr}.card-head{height:auto;align-items:start;flex-direction:column;gap:12px}footer{padding:0 10px;font-size:12px}.editor,textarea.output{padding:16px}.grid>.card+.card{display:flex;flex-direction:column}.green{width:100%;justify-content:center}}
+nav span{margin-left:auto;margin-right:20px}
+#mode{color:#1855c1;border-color:#cbdcf6;min-height:40px}
+#mode svg{width:18px;height:18px}
+#mode .sun,html.dark #mode .moon{display:none}
+html.dark #mode .sun{display:block}
+.editor:empty:before{color:#667589}
+textarea.output::placeholder{color:#a6bbd8}
+.preview-content h2{display:block}
+.preview-content{overflow-wrap:anywhere}
+.preview-content ul,.preview-content ol{padding-left:24px}
+:focus-visible,.editor:focus-visible,textarea.output:focus-visible{outline:2px solid #569ded;outline-offset:-2px}
+html.dark{color-scheme:dark}
+.dark body{background:#0d1425;color:white}
+.dark .card,.dark .file-label,.dark .preview-content,.dark #mode{background:#192641;color:#fafafa}
+.dark .grid>.card+.card,.dark textarea.output{background:#080f1e}
+.dark .card,.dark .card-head,.dark footer,.dark nav,.dark .file-label,.dark #mode,
+.dark .preview-content *,.dark .editor td,.dark .editor th{border-color:#334566}
+.dark .editor h2{color:white}
+.dark .editor,.dark .option{color:#e7e7ee}
+.dark header p,.dark footer,.dark nav span,.dark nav small,.dark button.light,.dark .editor:empty:before{color:#c6d1e4}
+.dark a,.dark .editor a,.dark h2 svg,.dark #mode{color:#87bdff}
+.dark button.green,.dark nav i,.dark button.blue,.dark nav em{background:#87bdff;color:#101a2b}
+.dark .option input{accent-color:#87bdff}
+.dark .img_box,.dark .toast{background:#101c31}
+.dark textarea.output{color:#b7d8ff}
+@media(max-width:1100px) and (min-width:901px){
+ .card-head{padding:12px;gap:6px}.actions{gap:5px}.card-head button{padding:8px}.card-head h2{font-size:15px}
 }
-body{
-background:#f4f6f8;
-color:#111827;
-padding:28px;
-}
-.app{
-max-width:1280px;
-margin:0 auto;
-}
-.header{
-background:#111827;
-color:#fff;
-padding:24px;
-border-radius:18px;
-margin-bottom:20px;
-}
-.header h1{
-font-size:26px;
-margin-bottom:8px;
-}
-.header p{
-color:#d1d5db;
-line-height:1.5;
-font-size:14px;
-}
-.grid{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:20px;
-}
-.card{
-background:#fff;
-border:1px solid #e5e7eb;
-border-radius:18px;
-box-shadow:0 10px 25px rgba(0,0,0,.05);
-overflow:hidden;
-}
-.card-head{
-padding:16px 18px;
-border-bottom:1px solid #e5e7eb;
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:12px;
-}
-.card-head h2{
-font-size:18px;
-}
-.img_box{
-width:100%;
-min-height:140px;
-border:1px solid #e5e7eb;
-border-radius:14px;
-overflow:hidden;
-background:#f9fafb;
-margin:18px 0;
-display:flex;
-align-items:center;
-justify-content:center;
-}
-.img_box img{
-width:100%;
-height:100%;
-object-fit:cover;
-display:block;
-}
-.actions{
-display:flex;
-flex-wrap:wrap;
-gap:10px;
-}
-button,
-.file-label{
-border:none;
-background:#111827;
-color:#fff;
-padding:10px 14px;
-border-radius:10px;
-cursor:pointer;
-font-size:13px;
-display:inline-flex;
-align-items:center;
-gap:7px;
-}
-button.secondary{
-background:#374151;
-}
-button.green{
-background:#15803d;
-}
-button.blue{
-background:#1d4ed8;
-}
-button.red{
-background:#dc2626;
-}
-button.light{
-background:#e5e7eb;
-color:#111827;
-}
-input[type=file]{
-display:none;
-}
-.editor{
-min-height:560px;
-max-height:650px;
-overflow:auto;
-padding:20px;
-outline:none;
-line-height:1.65;
-}
-.editor:empty:before{
-content:"Paste your Google Docs or Word content here...";
-color:#9ca3af;
-}
-.editor h1,
-.editor h2,
-.editor h3{
-margin:16px 0 8px;
-}
-.editor p{
-margin:10px 0;
-}
-.editor ul{
-margin:10px 0 10px 24px;
-}
-.editor table{
-width:100%;
-border-collapse:collapse;
-margin:14px 0;
-}
-.editor th,
-.editor td{
-border:1px solid #d1d5db;
-padding:8px;
-}
-textarea.output{
-width:100%;
-min-height:560px;
-max-height:650px;
-resize:vertical;
-border:0;
-outline:none;
-padding:20px;
-font-size:13px;
-line-height:1.55;
-font-family:Consolas, Monaco, monospace;
-color:#00e676;
-background:#0b0f14;
-}
-.options{
-display:grid;
-grid-template-columns:repeat(2, minmax(0,1fr));
-gap:12px;
-padding:16px 18px;
-border-bottom:1px solid #e5e7eb;
-}
-.option{
-display:flex;
-align-items:center;
-gap:9px;
-font-size:13px;
-color:#374151;
-}
-.option input{
-width:16px;
-height:16px;
-}
-.small-note{
-padding:12px 18px;
-font-size:12px;
-color:#6b7280;
-border-bottom:1px solid #e5e7eb;
-background:#f9fafb;
-line-height:1.5;
-}
-.toast{
-position:fixed;
-bottom:24px;
-right:24px;
-background:#111827;
-color:#fff;
-padding:12px 16px;
-border-radius:12px;
-display:none;
-box-shadow:0 10px 25px rgba(0,0,0,.25);
-font-size:13px;
-}
-.preview{
-margin-top:20px;
-}
-.preview-content{
-padding:20px;
-background:#fff;
-line-height:1.65;
-max-height:420px;
-overflow:auto;
-}
-.preview-content .main_banner_content,
-.preview-content .inner_post_content_block{
-border:1px solid #e5e7eb;
-padding:14px;
-margin-bottom:14px;
-border-radius:12px;
-}
-.preview-content table{
-width:100%;
-border-collapse:collapse;
-}
-.preview-content th,
-.preview-content td{
-border:1px solid #d1d5db;
-padding:8px;
-}
-@media(max-width:900px){
-body{
-padding:14px;
-}
-.grid{
-grid-template-columns:1fr;
-}
-.options{
-grid-template-columns:1fr;
-}
+@media(max-width:540px){
+ #mode{padding:10px}#mode strong{display:none}nav b{font-size:16px;gap:6px}
+ nav small{font-size:11px}nav i{width:30px;height:30px}
+ footer label{gap:5px}textarea+footer{flex-wrap:wrap;gap:6px;height:auto;min-height:52px;padding:10px}
 }
 </style>
+<script>
+try {
+    document.documentElement.classList.toggle('dark',localStorage.getItem('hasan-blog-theme')==='dark');
+} catch {}
+</script>
 </head>
 <body>
-
 <main class="app">
-
-<div class="header">
-<h1>Content to Blog by <a href="https://www.linkedin.com/in/hasan112/">HASAN</a></h1>
-<p>Paste content from Google Docs or Word. This tool converts headings, paragraphs, unordered lists, and tables into your fixed blog HTML wrapper. Images are skipped.</p>
-</div>
-
+<nav><b><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg></i>Content to Blog <small>by <a href="https://www.linkedin.com/in/hasan112/">HASAN</a></small></b><span><em></em> Runs locally in your browser</span><button type="button" id="mode" aria-label="Dark mode" aria-pressed="false">
+<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
+<strong>Dark mode</strong></button></nav>
+<script>
+const modeButton=document.getElementById('mode');
+function syncMode(){
+    const dark=document.documentElement.classList.contains('dark');
+    modeButton.setAttribute('aria-pressed',String(dark));
+    modeButton.querySelector('strong').textContent=dark?'Light mode':'Dark mode';
+    modeButton.title=dark?'Switch to light mode':'Switch to dark mode';
+}
+modeButton.addEventListener('click',()=>{
+    const dark=document.documentElement.classList.toggle('dark');
+    syncMode();
+    try { localStorage.setItem('hasan-blog-theme',dark?'dark':'light'); } catch {}
+});
+syncMode();
+</script>
+<header><div><h1>Blog HTML converter</h1><p>Paste from Google Docs or Word to clean links and format your post.</p></div>
+<button class="green" onclick="convertContent()">Convert to HTML <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></header>
 <div class="grid">
-
 <div class="card">
 <div class="card-head">
-<h2>Input Content</h2>
+<h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h5"/></svg>Input content</h2>
 <div class="actions">
-<label class="file-label" for="fileInput">Upload .txt / .html</label>
+<label class="file-label" for="fileInput"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M3 15v6h18v-6"/></svg>Upload</label>
 <input id="fileInput" type="file" accept=".txt,.html,.htm">
 <button class="light" onclick="clearInput()">Clear</button>
 </div>
 </div>
-
-<div class="small-note">
-Best method: copy content from Google Docs or Word and paste it directly below. Keep headings as real headings where possible.
+<div class="small-note">Best method: copy content from Google Docs or Word and paste it directly below. Keep headings as real headings where possible.</div>
+<div id="inputEditor" class="editor" contenteditable="true"></div><footer id="words">0 words</footer>
 </div>
-
-<div id="inputEditor" class="editor" contenteditable="true"></div>
-</div>
-
 <div class="card">
 <div class="card-head">
-<h2>Converted HTML</h2>
+<h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>Converted HTML</h2>
 <div class="actions">
-<button class="green" onclick="convertContent()">Convert</button>
-<button class="blue" onclick="copyOutput()">Copy</button>
-<button class="secondary" onclick="downloadOutput()">Download</button>
+
+<button class="blue" onclick="copyOutput()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h13v13H8zM16 5V3H3v13h2"/></svg>Copy</button>
+<button class="secondary" onclick="downloadOutput()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Download</button>
 </div>
 </div>
-
-<div class="options">
-<label class="option">
-<input id="firstParasBanner" type="checkbox" checked>
-Use first paragraphs before first heading as banner
-</label>
-
-<label class="option">
-<input id="h3ShopButton" type="checkbox">
-Add Shop Now button after H3 blocks
-</label>
-
-<label class="option">
-<input id="h3ImageBlock" type="checkbox">
-Add image wrapper to H3 blocks
-</label>
-
-<label class="option">
-<input id="skipEmpty" type="checkbox" checked>
-Skip empty tags
-</label>
-
-<label class="option">
-<input id="prettyFormat" type="checkbox" checked>
-Pretty formatted output
-</label>
-
-<label class="option">
-<input id="simpleHTML" type="checkbox">
-Simple HTML only (no divs / classes)
-</label>
+<textarea id="output" class="output" placeholder="Converted HTML will appear here..."></textarea><footer><span id="count"></span><label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007 0l4-4a5 5 0 00-7-7l-2 2M14 11a5 5 0 00-7 0l-4 4a5 5 0 007 7l2-2"/></svg>Check Ahref link<input id="checkAhref" type="checkbox"></label></footer>
 </div>
-
-<textarea id="output" class="output" placeholder="Converted HTML will appear here..."></textarea>
 </div>
-
-</div>
-
-<div class="card preview">
+<div class="card settings"><h2>Conversion options</h2><div class="options">
+<label class="option"><input id="firstParasBanner" type="checkbox" checked>Use intro paragraphs as banner</label>
+<label class="option"><input id="h3ShopButton" type="checkbox">Add Shop Now after H3</label>
+<label class="option"><input id="h3ImageBlock" type="checkbox">Add image wrapper to H3</label>
+<label class="option"><input id="skipEmpty" type="checkbox" checked>Skip empty tags</label>
+<label class="option"><input id="prettyFormat" type="checkbox" checked>Pretty formatted output</label>
+<label class="option"><input id="simpleHTML" type="checkbox">Simple HTML only</label>
+</div></div><div class="card preview">
 <div class="card-head">
-<h2>Quick Preview</h2>
-<div class="actions">
-<button class="light" onclick="refreshPreview()">Refresh Preview</button>
-</div>
+<h2>Quick preview</h2>
+<div class="actions"><button class="light" onclick="refreshPreview()">Refresh Preview</button></div>
 </div>
 <div id="preview" class="preview-content"></div>
 </div>
-
 </main>
-
 <div id="toast" class="toast"></div>
 <script>
 const titleText = "Content to Blog HTML Converter by HASAN";
 let position = 0;
-
 setInterval(() => {
-    document.title =
-        titleText.substring(position) + " • " + titleText.substring(0, position);
-
-    position++;
-
-    if (position >= titleText.length) {
-        position = 0;
-    }
+    document.title = titleText.substring(position) + " • " + titleText.substring(0, position);
+    position = (position + 1) % titleText.length;
 }, 180);
 </script>
 <script>
-const inputEditor = document.getElementById('inputEditor');
-const output = document.getElementById('output');
-const preview = document.getElementById('preview');
-
+const byId = id => document.getElementById(id);
+const checked = id => byId(id).checked;
+const inputEditor = byId('inputEditor'), output = byId('output'), preview = byId('preview');
+let timer;
 function showToast(message){
-const toast = document.getElementById('toast');
-toast.textContent = message;
-toast.style.display = 'block';
-setTimeout(() => {
-toast.style.display = 'none';
-}, 1800);
+    const toast = byId('toast');
+    toast.textContent = message;
+    toast.style.display = 'block';
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.style.display = 'none', 1800);
+}
+const escapeHTML = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const escapeAttr = s => escapeHTML(s).replaceAll('"','&quot;').replaceAll("'","&#39;");
+const invisible = /[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g;
+const labelText = s => s.replace(invisible,'').replace(/\s+/g,' ').trim();
+function safeHref(raw){
+    const url = raw.trim().replace(/[\t\n\r]/g,'');
+    try{
+        return /^(https?:|mailto:|tel:)$/.test(new URL(url,'https://example.org/').protocol) ? url : '';
+    }catch{ return ''; }
+}
+function cleanURL(raw, depth=0){
+    const url = safeHref(raw.replace(invisible,''));
+    if(!url || url==='#' || url==='?') return '';
+    const parsed = new URL(url,'https://example.org/');
+    if(/(^|\.)google\.com$/i.test(parsed.hostname) && parsed.pathname==='/url' && depth<4){
+        const target = parsed.searchParams.get('q') || parsed.searchParams.get('url');
+        if(target && /^https?:\/\//i.test(target)) return cleanURL(target,depth+1);
+    }
+    if(/(^|\.)claude\.ai$/i.test(parsed.hostname) && /^\/chat(?:\/|$)/i.test(parsed.pathname)) return '';
+    if(/(^|\.)(chatgpt\.com|chat\.openai\.com)$/i.test(parsed.hostname) && /^\/c(?:\/|$)/i.test(parsed.pathname)) return '';
+    const hashIndex = url.indexOf('#');
+    const base = hashIndex<0 ? url : url.slice(0,hashIndex);
+    const hash = hashIndex<0 ? '' : url.slice(hashIndex);
+    const q = base.indexOf('?');
+    if(q<0) return url;
+    // Filter keys without re-encoding product parameters or fragments.
+    const keep = base.slice(q+1).split('&').filter(pair=>{
+        if(!pair) return false;
+        const key = new URLSearchParams(pair).keys().next().value || '';
+        return !/^(utm_.*|source)$/i.test(key);
+    });
+    return base.slice(0,q) + (keep.length ? '?'+keep.join('&') : '') + hash;
+}
+function cleanVisibleText(text){
+    return text.replace(/(?:https?:\/\/|www\.)[^\s<>"“”]+|[?&](?:utm_\w+|source)=[^\s<>"“”]*/gi, token=>{
+        const suffix = token.match(/[.,!;:)\]]+$/)?.[0] || '';
+        let raw = token.slice(0,token.length-suffix.length);
+        if(raw.startsWith('&')) raw = '?'+raw.slice(1);
+        return cleanURL(raw)+suffix;
+    });
+}
+function hidden(el){
+    if(el.matches('[hidden],[aria-hidden="true" i],figure,picture,svg,template')) return true;
+    const s = el.style;
+    if(!s) return false;
+    return s.display==='none' || /hidden|collapse/.test(s.visibility) ||
+        s.opacity==='0' || s.fontSize==='0px' || s.contentVisibility==='hidden' ||
+        s.color==='transparent' || s.color==='rgba(0, 0, 0, 0)' ||
+        (s.overflow==='hidden' && (s.width==='0px'||s.height==='0px')) ||
+        (s.position==='absolute' && parseFloat(s.left)<-1000);
+}
+// Parse outside the live page. Keep hidden anchors in the editor for the report.
+function importHTML(html){
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    const root = t.content;
+    root.querySelectorAll('script,style,link,meta,base,iframe,object,embed,template,title,noscript').forEach(n=>n.remove());
+    for(const el of [...root.querySelectorAll('*')]){
+        if(!root.contains(el)) continue;
+        const hide = hidden(el);
+        const tag = el.localName;
+        const href = el.getAttribute('href'), title = el.getAttribute('title');
+        for(const attr of [...el.attributes]){
+            if(!['rowspan','colspan','start','reversed','dir','lang'].includes(attr.name)) el.removeAttribute(attr.name);
+        }
+        if(tag==='a' && href!==null){
+            el.dataset.originalHref = href;
+            if(safeHref(href)) el.setAttribute('href',safeHref(href));
+            if(title) el.title = title;
+        }
+        if(hide) el.hidden = true;
+        if(!/^(a|div|p|span|h[1-6]|br|ol|ul|li|table|thead|tbody|tfoot|tr|th|td|b|i|u|s|em|strong|code|blockquote|section|article|main|sub|sup|pre|hr)$/.test(tag) || el.namespaceURI!=='http://www.w3.org/1999/xhtml'){
+            const box = document.createElement('span');
+            box.hidden = hide;
+            box.append(...el.childNodes);
+            el.replaceWith(box);
+        }
+    }
+    return root;
+}
+function inspectLink(a){
+    const original = a.dataset.originalHref ?? a.getAttribute('href') ?? '';
+    const copy = a.cloneNode(true);
+    copy.querySelectorAll('*').forEach(n=>{if(hidden(n)) n.remove()});
+    const text = labelText(copy.textContent);
+    let isHidden = !text;
+    for(let n=a;n && n!==inputEditor;n=n.parentElement) if(hidden(n)) isHidden=true;
+    const cleaned = isHidden ? '' : cleanURL(original);
+    const status = isHidden ? 'Hidden — removed' : !cleaned ? 'Removed' : cleaned!==original ? 'Cleaned' : 'Kept';
+    return {original,cleaned,status,title:a.title || labelText(a.textContent) || '(No title)',text};
+}
+const anchors = 'a[href],a[data-original-href]';
+function linkReport(){
+    const rows = [...inputEditor.querySelectorAll(anchors)].map(a=>{
+        const {title,original,status,cleaned} = inspectLink(a);
+        return '<tr>'+[title,original,status,cleaned || '—'].map(v=>'<td>'+escapeHTML(v)+'</td>').join('')+'</tr>';
+    });
+    if(!rows.length) return '';
+    return ['<table class="link-report">','<thead><tr><th>Title / anchor text</th><th>Full original URL</th><th>Status</th><th>Final URL</th></tr></thead>','<tbody>',...rows,'</tbody>','</table>'].join('\n');
+}
+function cleanedInput(){
+    const root = inputEditor.cloneNode(true);
+    for(const a of root.querySelectorAll(anchors)){
+        const {cleaned,status,text,original} = inspectLink(a);
+        if(status.startsWith('Hidden')){
+            if(/^\s+$/.test(a.textContent) && !hidden(a)) a.replaceWith(' ');
+            else a.remove();
+            continue;
+        }
+        if(!cleaned){
+            if(!cleanVisibleText(text).trim() || text==='?' || text===original && /^(?:https?:)?\/\//i.test(text)) a.remove();
+            else a.replaceWith(...a.childNodes);
+            continue;
+        }
+        a.setAttribute('href',cleaned);
+        if(/^(https?:\/\/|www\.)\S+$/i.test(text) && cleanVisibleText(text)!==text){
+            const walker = document.createTreeWalker(a,NodeFilter.SHOW_TEXT);
+            let first=true,n;
+            while((n=walker.nextNode())){
+                n.data = first ? cleanVisibleText(text) : '';
+                first=false;
+            }
+        }
+    }
+    root.querySelectorAll('*').forEach(el=>{if(hidden(el)||el.matches('img,script,style')) el.remove()});
+    const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    let n;
+    while((n=walker.nextNode())) n.data=cleanVisibleText(n.data);
+    return root;
+}
+function sanitizeInlineHTML(node,root=true){
+    let html='';
+    for(const child of node.childNodes){
+        if(child.nodeType===3){
+            let text=escapeHTML(child.data);
+            if(/\s$/.test(html)) text=text.replace(/^\s+/,'');
+            html+=text;
+            continue;
+        }
+        if(child.nodeType!==1) continue;
+        const tag=child.localName;
+        if(tag==='br'){html+='<br>'; continue}
+        if(tag==='a'){
+            const href=safeHref(child.getAttribute('href') || '');
+            const copy=child.cloneNode(true);
+            const walker=document.createTreeWalker(copy,NodeFilter.SHOW_TEXT);
+            const nodes=[];
+            while(walker.nextNode()) nodes.push(walker.currentNode);
+            const before=/^\s/.test(child.textContent), after=/\s$/.test(child.textContent);
+            for(const n of nodes){n.data=n.data.trimStart(); if(n.data) break}
+            for(const n of nodes.reverse()){n.data=n.data.trimEnd(); if(n.data) break}
+            if(before) html=html.trimEnd()+' ';
+            const inner=sanitizeInlineHTML(copy,false);
+            html+=href ? '<a href="'+escapeAttr(href)+'">'+inner+'</a>' : inner;
+            if(after) html+=' ';
+            continue;
+        }
+        const inner=sanitizeInlineHTML(child,false);
+        html+=['strong','b','em','i','u','s','code'].includes(tag) ? '<'+tag+'>'+inner+'</'+tag+'>' : inner;
+    }
+    return root ? html.trim() : html;
+}
+function makeHTML(root){
+    const simple=checked('simpleHTML'), skip=checked('skipEmpty');
+    const lines=[], banner=[], blocks=[];
+    let block=null, started=false;
+    function start(type,heading=''){
+        block={type,heading,paragraphs:[],items:[]};
+        blocks.push(block);
+    }
+    function paragraph(value){
+        const line='<p>'+value+'</p>';
+        if(simple) lines.push(line);
+        else if(!started && checked('firstParasBanner')) banner.push(line);
+        else{
+            if(!block || block.type==='table') start('h2');
+            block.paragraphs.push(line);
+        }
+    }
+    function tableLines(table){
+        const rows=[...table.querySelectorAll('tr')].filter(r=>r.cells.length);
+        if(!rows.length) return [];
+        const result=['<table>','<thead>'];
+        function row(r,tag){
+            result.push('<tr>');
+            for(const c of r.cells){
+                const value=sanitizeInlineHTML(c);
+                if(!skip || value.trim()) result.push('<'+tag+'>'+value+'</'+tag+'>');
+            }
+            result.push('</tr>');
+        }
+        row(rows.shift(),'th');
+        result.push('</thead>');
+        if(rows.length || !simple){
+            result.push('<tbody>');
+            rows.forEach(r=>row(r,'td'));
+            result.push('</tbody>');
+        }
+        result.push('</table>');
+        return result;
+    }
+    function walk(parent){
+        let inline=document.createElement('span');
+        function flush(){
+            if(labelText(inline.textContent)) paragraph(sanitizeInlineHTML(inline));
+            inline.replaceChildren();
+        }
+        const selector='h1,h2,h3,h4,h5,h6,p,div,ul,ol,table';
+        for(const node of parent.childNodes){
+            if(node.nodeType===3){inline.append(node.cloneNode());continue}
+            if(node.nodeType!==1) continue;
+            const tag=node.localName;
+            if(!node.matches(selector) && !node.querySelector(selector)){
+                inline.append(node.cloneNode(true));
+                continue;
+            }
+            flush();
+            if(/^h[1-6]$/.test(tag)){
+                if(skip && !labelText(node.textContent)) continue;
+                const value=sanitizeInlineHTML(node);
+                if(simple) lines.push('<'+tag+'>'+value+'</'+tag+'>');
+                else if(tag==='h5'||tag==='h6') paragraph(value);
+                else {start(['h1','h2'].includes(tag)?'h2':'h3',value);started=true}
+            }else if(tag==='ul'||tag==='ol'){
+                const items=[...node.children].filter(li=>li.localName==='li' && (!skip || labelText(li.textContent))).map(li=>'<li>'+sanitizeInlineHTML(li)+'</li>');
+                if(!items.length) continue;
+                if(simple) lines.push('<'+tag+'>',...items,'</'+tag+'>');
+                else{
+                    if(!block || block.type==='table') start('h2');
+                    block.items.push(...items);
+                }
+            }else if(tag==='table'){
+                const table=tableLines(node);
+                if(!table.length) continue;
+                if(simple) lines.push(...table);
+                else{start('table');block.table=table;started=true}
+            }else if(node.querySelector(selector)) walk(node);
+            else if(!skip || labelText(node.textContent)) paragraph(sanitizeInlineHTML(node));
+        }
+        flush();
+    }
+    walk(root);
+    if(!simple){
+        lines.push('<div class="main_post_content">','<div class="inner_wrap_post_content">','','<div class="main_banner_content">',...banner,'</div>','');
+        for(const b of blocks){
+            lines.push('<div class="inner_post_content_block">');
+            if(b.type==='table'){
+                lines.push('<div class="table_box">',...b.table,'</div>');
+            }else{
+                lines.push('<div class="headeing_box">','<'+b.type+'>'+b.heading+'</'+b.type+'>','</div>');
+                if(b.type==='h2'||checked('h3ImageBlock')) lines.push('<div class="img_box"><img src=""></div>');
+                lines.push('<div class="text_box">',...b.paragraphs);
+                if(b.items.length) lines.push('<ul>',...b.items,'</ul>');
+                lines.push('</div>');
+                if(b.type==='h3' && checked('h3ShopButton')) lines.push('<div class="button_box"><a href="">Shop Now</a></div>');
+            }
+            lines.push('</div>','');
+        }
+        lines.push('</div>','</div>');
+    }
+    return lines.join(checked('prettyFormat')?'\n':'');
 }
-
-function escapeHTML(value){
-return String(value || '')
-.replace(/&/g,'&amp;')
-.replace(/</g,'&lt;')
-.replace(/>/g,'&gt;');
-}
-
-function escapeAttr(value){
-return escapeHTML(value)
-.replace(/"/g,'&quot;')
-.replace(/'/g,'&#39;');
-}
-
-function safeHref(value){
-const href = String(value || '').trim();
-if(!href) return '';
-if(/^(javascript|data|vbscript):/i.test(href)) return '';
-return href;
-}
-
-function sanitizeInlineHTML(node, isRoot = true){
-let html = '';
-
-function appendText(text){
-let escaped = escapeHTML(text || '');
-
-// If previous output already ends with whitespace and this text also starts
-// with whitespace, keep only one visible space at the boundary.
-if(/[\s\u00a0]$/.test(html) && /^[\s\u00a0]/.test(escaped)){
-escaped = escaped.replace(/^[\s\u00a0]+/, '');
-}
-
-html += escaped;
-}
-
-function getTrimmedLinkContent(linkNode){
-const clone = linkNode.cloneNode(true);
-const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
-const textNodes = [];
-let current;
-
-while((current = walker.nextNode())){
-textNodes.push(current);
-}
-
-let leadingSpace = false;
-let trailingSpace = false;
-
-if(textNodes.length){
-const first = textNodes[0];
-const last = textNodes[textNodes.length - 1];
-
-leadingSpace = /^[\s\u00a0]/.test(first.nodeValue || '');
-trailingSpace = /[\s\u00a0]$/.test(last.nodeValue || '');
-
-first.nodeValue = String(first.nodeValue || '').replace(/^[\s\u00a0]+/, '');
-last.nodeValue = String(last.nodeValue || '').replace(/[\s\u00a0]+$/, '');
-}
-
-return {
-inner: sanitizeInlineHTML(clone, false),
-leadingSpace,
-trailingSpace
-};
-}
-
-Array.from(node.childNodes || []).forEach(child => {
-if(child.nodeType === Node.TEXT_NODE){
-appendText(child.textContent || '');
-return;
-}
-if(child.nodeType !== Node.ELEMENT_NODE) return;
-
-const tag = child.tagName.toLowerCase();
-if(tag === 'img' || tag === 'figure' || tag === 'picture' || tag === 'svg') return;
-
-if(tag === 'br'){
-html += '<br>';
-return;
-}
-
-if(tag === 'a'){
-const href = safeHref(child.getAttribute('href'));
-const link = getTrimmedLinkContent(child);
-
-// Spaces accidentally included inside the hyperlink are moved OUTSIDE <a>.
-// This prevents the underlined/clickable area from including the spaces.
-if(link.leadingSpace){
-html = html.replace(/[\s\u00a0]+$/, '');
-html += ' ';
-}
-
-html += href
-? '<a href="' + escapeAttr(href) + '">' + link.inner + '</a>'
-: link.inner;
-
-if(link.trailingSpace){
-html += ' ';
-}
-return;
-}
-
-const inner = sanitizeInlineHTML(child, false);
-if(['strong','b','em','i','u','s','code'].includes(tag)){
-html += '<' + tag + '>' + inner + '</' + tag + '>';
-return;
-}
-
-html += inner;
-});
-
-return isRoot ? html.trim() : html;
-}
-
-function cleanText(value){
-return String(value || '')
-.replace(/\u00a0/g, ' ')
-.replace(/\s+/g, ' ')
-.trim();
-}
-
-function getDirectText(node){
-let text = '';
-node.childNodes.forEach(child => {
-if(child.nodeType === Node.TEXT_NODE){
-text += child.textContent;
-}
-});
-return cleanText(text || node.textContent);
-}
-
-function createBlock(type, heading){
-return {
-type:type,
-heading:heading || '',
-paragraphs:[],
-ul:[],
-table:null
-};
-}
-
-function pushParagraphToBlock(blocks, bannerParas, text, hasHeadingStarted){
-if(!text) return;
-
-if(!hasHeadingStarted && document.getElementById('firstParasBanner').checked){
-bannerParas.push(text);
-return;
-}
-
-if(!blocks.length){
-blocks.push(createBlock('h2',''));
-}
-
-blocks[blocks.length - 1].paragraphs.push(text);
-}
-
-function parseTable(table){
-const rows = Array.from(table.querySelectorAll('tr'));
-if(!rows.length) return null;
-
-let header = [];
-let body = [];
-
-rows.forEach((row, rowIndex) => {
-const cells = Array.from(row.children).filter(cell => {
-const tag = cell.tagName ? cell.tagName.toLowerCase() : '';
-return tag === 'th' || tag === 'td';
-});
-
-const values = cells.map(cell => sanitizeInlineHTML(cell));
-
-if(!values.length) return;
-
-const hasTh = cells.some(cell => cell.tagName && cell.tagName.toLowerCase() === 'th');
-
-if(rowIndex === 0 && (hasTh || values.length)){
-header = values;
-}else{
-body.push(values);
-}
-});
-
-if(!header.length && body.length){
-header = body.shift();
-}
-
-return {header, body};
-}
-
-function readNodes(){
-const blocks = [];
-const bannerParas = [];
-let hasHeadingStarted = false;
-
-function walk(nodes){
-Array.from(nodes).forEach(node => {
-if(node.nodeType === Node.TEXT_NODE){
-const text = cleanText(node.textContent);
-if(text){
-pushParagraphToBlock(blocks, bannerParas, escapeHTML(text), hasHeadingStarted);
-}
-return;
-}
-
-if(node.nodeType !== Node.ELEMENT_NODE) return;
-
-const tag = node.tagName.toLowerCase();
-
-if(tag === 'img' || tag === 'figure' || tag === 'picture' || tag === 'svg'){
-return;
-}
-
-if(tag === 'h1' || tag === 'h2'){
-const text = cleanText(node.textContent);
-const inlineHTML = sanitizeInlineHTML(node);
-if(text || !document.getElementById('skipEmpty').checked){
-blocks.push(createBlock('h2', inlineHTML));
-hasHeadingStarted = true;
-}
-return;
-}
-
-if(tag === 'h3' || tag === 'h4'){
-const text = cleanText(node.textContent);
-const inlineHTML = sanitizeInlineHTML(node);
-if(text || !document.getElementById('skipEmpty').checked){
-blocks.push(createBlock('h3', inlineHTML));
-hasHeadingStarted = true;
-}
-return;
-}
-
-if(tag === 'p' || tag === 'div'){
-const containsBlock = node.querySelector('h1,h2,h3,h4,ul,ol,table');
-const text = cleanText(node.textContent);
-const inlineHTML = sanitizeInlineHTML(node);
-
-if(tag === 'div' && containsBlock){
-walk(node.childNodes);
-return;
-}
-
-if(text || !document.getElementById('skipEmpty').checked){
-pushParagraphToBlock(blocks, bannerParas, inlineHTML, hasHeadingStarted);
-}
-return;
-}
-
-if(tag === 'ul' || tag === 'ol'){
-if(!blocks.length){
-blocks.push(createBlock('h2',''));
-}
-
-const items = Array.from(node.children)
-.filter(li => li.tagName && li.tagName.toLowerCase() === 'li')
-.filter(li => cleanText(li.textContent))
-.map(li => sanitizeInlineHTML(li));
-
-blocks[blocks.length - 1].ul.push(...items);
-return;
-}
-
-if(tag === 'table'){
-const tableData = parseTable(node);
-if(tableData){
-blocks.push({
-type:'table',
-heading:'',
-paragraphs:[],
-ul:[],
-table:tableData
-});
-hasHeadingStarted = true;
-}
-return;
-}
-
-walk(node.childNodes);
-});
-}
-
-walk(inputEditor.childNodes);
-
-return {bannerParas, blocks};
-}
-
-function formatLines(lines){
-return document.getElementById('prettyFormat').checked ? lines.join('\n') : lines.join('');
-}
-
-function makeSimpleHTML(){
-const skipEmpty = document.getElementById('skipEmpty').checked;
-let lines = [];
-
-function addLine(line){
-if(!skipEmpty || cleanText(line.replace(/<[^>]*>/g, '')) || /<(br|table|thead|tbody|tr|ul|ol)>/i.test(line)){
-lines.push(line);
-}
-}
-
-function walkSimple(nodes){
-Array.from(nodes).forEach(node => {
-if(node.nodeType === Node.TEXT_NODE){
-const text = cleanText(node.textContent);
-if(text){
-addLine('<p>' + escapeHTML(text) + '</p>');
-}
-return;
-}
-
-if(node.nodeType !== Node.ELEMENT_NODE) return;
-
-const tag = node.tagName.toLowerCase();
-
-if(['img','figure','picture','svg','script','style'].includes(tag)){
-return;
-}
-
-if(/^h[1-6]$/.test(tag)){
-const innerHTML = sanitizeInlineHTML(node);
-if(!skipEmpty || cleanText(node.textContent)){
-addLine('<' + tag + '>' + innerHTML + '</' + tag + '>');
-}
-return;
-}
-
-if(tag === 'p'){
-const innerHTML = sanitizeInlineHTML(node);
-if(!skipEmpty || cleanText(node.textContent)){
-addLine('<p>' + innerHTML + '</p>');
-}
-return;
-}
-
-if(tag === 'div'){
-const hasBlockChildren = node.querySelector('h1,h2,h3,h4,h5,h6,p,div,ul,ol,table');
-if(hasBlockChildren){
-walkSimple(node.childNodes);
-}else{
-const innerHTML = sanitizeInlineHTML(node);
-if(!skipEmpty || cleanText(node.textContent)){
-addLine('<p>' + innerHTML + '</p>');
-}
-}
-return;
-}
-
-if(tag === 'ul' || tag === 'ol'){
-const items = Array.from(node.children)
-.filter(li => li.tagName && li.tagName.toLowerCase() === 'li');
-
-if(items.length){
-lines.push('<' + tag + '>');
-items.forEach(li => {
-const innerHTML = sanitizeInlineHTML(li);
-if(!skipEmpty || cleanText(li.textContent)){
-lines.push('<li>' + innerHTML + '</li>');
-}
-});
-lines.push('</' + tag + '>');
-}
-return;
-}
-
-if(tag === 'table'){
-const tableData = parseTable(node);
-if(!tableData) return;
-
-lines.push('<table>');
-if(tableData.header.length){
-lines.push('<thead>');
-lines.push('<tr>');
-tableData.header.forEach(th => {
-if(!skipEmpty || cleanText(th)) lines.push('<th>' + th + '</th>');
-});
-lines.push('</tr>');
-lines.push('</thead>');
-}
-if(tableData.body.length){
-lines.push('<tbody>');
-tableData.body.forEach(row => {
-lines.push('<tr>');
-row.forEach(td => {
-if(!skipEmpty || cleanText(td)) lines.push('<td>' + td + '</td>');
-});
-lines.push('</tr>');
-});
-lines.push('</tbody>');
-}
-lines.push('</table>');
-return;
-}
-
-walkSimple(node.childNodes);
-});
-}
-
-walkSimple(inputEditor.childNodes);
-return formatLines(lines);
-}
-
-function makeHTML(data){
-if(document.getElementById('simpleHTML').checked){
-return makeSimpleHTML();
-}
-
-const skipEmpty = document.getElementById('skipEmpty').checked;
-const addButton = document.getElementById('h3ShopButton').checked;
-const addH3Image = document.getElementById('h3ImageBlock').checked;
-let lines = [];
-
-lines.push('<div class="main_post_content">');
-lines.push('<div class="inner_wrap_post_content">');
-lines.push('');
-
-lines.push('<div class="main_banner_content">');
-data.bannerParas.forEach(p => {
-if(!skipEmpty || cleanText(p)){
-lines.push('<p>' + p + '</p>');
-}
-});
-lines.push('</div>');
-lines.push('');
-
-data.blocks.forEach(block => {
-if(block.type === 'table'){
-lines.push('<div class="inner_post_content_block">');
-lines.push('<div class="table_box">');
-lines.push('<table>');
-lines.push('<thead>');
-lines.push('<tr>');
-
-block.table.header.forEach(th => {
-if(!skipEmpty || cleanText(th)){
-lines.push('<th>' + th + '</th>');
-}
-});
-
-lines.push('</tr>');
-lines.push('</thead>');
-lines.push('<tbody>');
-
-block.table.body.forEach(row => {
-lines.push('<tr>');
-row.forEach(td => {
-if(!skipEmpty || cleanText(td)){
-lines.push('<td>' + td + '</td>');
-}
-});
-lines.push('</tr>');
-});
-
-lines.push('</tbody>');
-lines.push('</table>');
-lines.push('</div>');
-lines.push('</div>');
-lines.push('');
-return;
-}
-
-const headingTag = block.type === 'h3' ? 'h3' : 'h2';
-const shouldRenderImage = block.type === 'h2' || (block.type === 'h3' && addH3Image);
-
-lines.push('<div class="inner_post_content_block">');
-
-lines.push('<div class="headeing_box">');
-lines.push('<' + headingTag + '>' + block.heading + '</' + headingTag + '>');
-lines.push('</div>');
-
-if(shouldRenderImage){
-lines.push('<div class="img_box"><img src=""></div>');
-}
-
-lines.push('<div class="text_box">');
-
-block.paragraphs.forEach(p => {
-if(!skipEmpty || cleanText(p)){
-lines.push('<p>' + p + '</p>');
-}
-});
-
-if(block.ul.length){
-lines.push('<ul>');
-block.ul.forEach(li => {
-if(!skipEmpty || cleanText(li)){
-lines.push('<li>' + li + '</li>');
-}
-});
-lines.push('</ul>');
-}
-
-lines.push('</div>');
-
-if(block.type === 'h3' && addButton){
-lines.push('<div class="button_box"><a href="">Shop Now</a></div>');
-}
-
-lines.push('</div>');
-lines.push('');
-});
-
-lines.push('</div>');
-lines.push('</div>');
-
-return formatLines(lines);
-}
-
 function convertContent(){
-const data = readNodes();
-output.value = makeHTML(data);
-refreshPreview();
-showToast('Converted');
+    output.value=checked('checkAhref') ? linkReport() : makeHTML(cleanedInput());
+    refreshPreview();
+    showToast(checked('checkAhref') && !output.value ? 'No links found' : 'Converted');
 }
-
 function refreshPreview(){
-preview.innerHTML = output.value || '';
+    const t=document.createElement('template');
+    t.innerHTML=output.value;
+    for(const el of t.content.querySelectorAll('*')){
+        if(el.namespaceURI!=='http://www.w3.org/1999/xhtml' || !/^(a|div|span|p|h[1-6]|br|img|ul|ol|li|table|thead|tbody|tr|th|td|strong|b|em|i|u|s|code)$/.test(el.localName)){
+            el.remove();continue;
+        }
+        for(const attr of [...el.attributes]){
+            if(attr.name==='class' || (attr.name==='href' && safeHref(attr.value)) || (attr.name==='src' && /^https?:\/\//i.test(attr.value))) continue;
+            el.removeAttribute(attr.name);
+        }
+    }
+    preview.replaceChildren(t.content);
 }
-
-function copyOutput(){
-if(!output.value.trim()){
-convertContent();
+async function copyOutput(){
+    if(!output.value.trim()) convertContent();
+    if(!output.value) return;
+    try{await navigator.clipboard.writeText(output.value);showToast('Copied')}
+    catch{output.select();showToast(document.execCommand('copy')?'Copied':'Press Ctrl+C to copy')}
 }
-
-navigator.clipboard.writeText(output.value).then(() => {
-showToast('Copied');
-}).catch(() => {
-output.select();
-document.execCommand('copy');
-showToast('Copied');
-});
-}
-
 function downloadOutput(){
-if(!output.value.trim()){
-convertContent();
+    if(!output.value.trim()) convertContent();
+    if(!output.value) return;
+    const url=URL.createObjectURL(new Blob([output.value],{type:'text/html'}));
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='converted-blog-html.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showToast('Downloaded');
 }
-
-const blob = new Blob([output.value], {type:'text/html'});
-const url = URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.href = url;
-a.download = 'converted-blog-html.html';
-document.body.appendChild(a);
-a.click();
-a.remove();
-URL.revokeObjectURL(url);
-showToast('Downloaded');
-}
-
 function clearInput(){
-inputEditor.innerHTML = '';
-output.value = '';
-preview.innerHTML = '';
-showToast('Cleared');
+    inputEditor.replaceChildren();
+    byId('fileInput').value='';
+    output.value='';
+    preview.replaceChildren();
+    showToast('Cleared');
 }
-
-document.getElementById('fileInput').addEventListener('change', function(){
-const file = this.files[0];
-if(!file) return;
-
-const reader = new FileReader();
-
-reader.onload = function(e){
-const content = e.target.result || '';
-
-if(file.name.toLowerCase().endsWith('.txt')){
-inputEditor.innerHTML = content
-.split(/\n{2,}/)
-.map(p => '<p>' + escapeHTML(p.trim()) + '</p>')
-.join('');
-}else{
-inputEditor.innerHTML = content;
+function plainHTML(text,paste){
+    return text.replace(/\r\n?/g,'\n').split(/\n{2,}/).map(p=>'<p>'+(paste?escapeHTML(p).replace(/\n/g,'<br>'):escapeHTML(p.trim()))+'</p>').join('');
 }
-
-showToast('File loaded');
-};
-
-reader.readAsText(file);
+function changed(){
+    output.value='';
+    preview.replaceChildren();
+    if(checked('checkAhref')) convertContent();
+}
+byId('checkAhref').addEventListener('change',convertContent);
+byId('fileInput').addEventListener('change',async function(){
+    const file=this.files[0];
+    if(!file) return;
+    const content=await file.text();
+    inputEditor.replaceChildren(importHTML(/\.txt$/i.test(file.name)?plainHTML(content,false):content));
+    changed();
+    showToast('File loaded');
 });
-
-inputEditor.addEventListener('paste', function(e){
-e.preventDefault();
-
-const html = e.clipboardData.getData('text/html');
-const text = e.clipboardData.getData('text/plain');
-
-if(html){
-document.execCommand('insertHTML', false, html);
-}else{
-const clean = escapeHTML(text)
-.split(/\n{2,}/)
-.map(p => '<p>' + p.replace(/\n/g,'<br>') + '</p>')
-.join('');
-document.execCommand('insertHTML', false, clean);
-}
+inputEditor.addEventListener('input',changed);
+inputEditor.addEventListener('paste',e=>{
+    e.preventDefault();
+    const html=e.clipboardData.getData('text/html') || plainHTML(e.clipboardData.getData('text/plain'),true);
+    const fragment=importHTML(html);
+    if(!fragment.lastChild) return;
+    // Native rich paste can discard empty and display:none anchors before inspection.
+    const selection=window.getSelection();
+    const range=selection.rangeCount ? selection.getRangeAt(0) : document.createRange();
+    if(!inputEditor.contains(range.commonAncestorContainer)){
+        range.selectNodeContents(inputEditor);
+        range.collapse(false);
+    }
+    range.deleteContents();
+    const last=fragment.lastChild;
+    range.insertNode(fragment);
+    range.setStartAfter(last);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    changed();
 });
-
 </script>
-
-</body>
+<script>
+function stats(){
+    const words=inputEditor.innerText.trim().match(/\S+/g)||[];
+    byId('words').textContent=words.length+' words';
+    const links=[...inputEditor.querySelectorAll(anchors)].map(inspectLink);
+    byId('count').textContent=links.length+' links · '+links.filter(l=>l.status.startsWith('Hidden')).length+' hidden';
+}
+new MutationObserver(stats).observe(inputEditor,{childList:true,subtree:true,characterData:true,attributes:true});
+stats();
+</script></body>
 </html>
