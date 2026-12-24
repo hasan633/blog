@@ -84,6 +84,23 @@ body .link-tools{display:flex;justify-content:flex-end;padding:8px 18px 0}
 .link-switch input:focus-visible{outline:2px solid #087d70;outline-offset:3px}
 textarea.output{padding-top:10px}
 @media(max-width:540px){.card-head{flex-wrap:wrap}.card-head .actions{gap:6px}.actions button{padding:10px}}
+#warnings{margin:10px 16px;background:#fff1f2;color:#991b1b;border:1px solid #fecaca;max-width:calc(100% - 32px);flex-wrap:wrap}
+#warnings[hidden]{display:none}
+#linkModal{width:min(670px,94vw);margin:auto;border:0;border-radius:18px;color:#182235;box-shadow:0 20px 70px #0003;max-height:90dvh}
+#linkModal[open]{display:flex;flex-direction:column}
+#linkModal::backdrop{background:#0f172a99}
+#linkModal p,#remaining{font-size:14px;line-height:1.5;color:#475569}
+#linkModal p{padding:12px 20px}
+#issueList{overflow:auto;list-style:none;background:#f5f7fa;padding:0 15px 12px}
+#issueList li{background:white;border:1px solid #dfe5eb;margin-top:12px;padding:15px;border-radius:12px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#issueList code{display:block;font:13px/1.55 monospace;margin:6px 0}
+#issueList .reason{color:#b42318}
+#issueList .result{color:#06705e;margin:4px 0 12px}
+#issueList label{display:flex;align-items:center;gap:8px;font-weight:bold;cursor:pointer;font-size:13px}
+#issueList input{width:18px;height:18px;accent-color:#087d70}
+#issueList button:last-child{margin-left:auto}
+#issueList button[aria-pressed=true]{background:#dcfce7;color:#166534}
+#toast.warning{background:#991b1b;color:white}
 </style>
 </head>
 <body>
@@ -102,6 +119,11 @@ textarea.output{padding-top:10px}
 </div>
 </div>
 <div class="small-note">Best method: copy content from Google Docs or Word and paste it directly below. Keep headings as real headings where possible.</div>
+<button id="warnings" hidden><strong id="issueCount"></strong> · Review links</button>
+<dialog id="linkModal" aria-labelledby="reviewTitle">
+<div class="card-head"><div><h2 id="reviewTitle">Review links</h2><div id="remaining" aria-live="polite"></div></div><button class="green" onclick="modal.close()">Done</button></div>
+<p>Check a box to apply the change immediately. Acknowledge marks one link as reviewed without editing the input.</p>
+<ol id="issueList"></ol></dialog>
 <div id="inputEditor" class="editor" contenteditable="true"></div>
 </div>
 <div class="card">
@@ -151,7 +173,9 @@ const inputEditor = byId('inputEditor'), output = byId('output'), preview = byId
 let timer;
 function showToast(message){
     const toast = byId('toast');
-    toast.textContent = message;
+    const warn=!byId('warnings').hidden;
+    toast.classList.toggle('warning',warn);
+    toast.textContent = warn ? message+' · '+byId('issueCount').textContent : message;
     toast.style.display = 'block';
     clearTimeout(timer);
     timer = setTimeout(() => toast.style.display = 'none', 1800);
@@ -270,6 +294,151 @@ function inspectLink(a){
     return {original,cleaned,status,title:a.title || labelText(a.textContent) || '(No title)',text};
 }
 const anchors = 'a[href],a[data-original-href]';
+function linkIssues(raw, level=0){
+    const problems=[];
+    const s=raw.replace(invisible,'').trim();
+    if(s!==raw) problems.push('Extra spaces or invisible characters');
+    if(!s || s==='#') return ['Empty or placeholder link'];
+    if(!safeHref(s) || /^https?:(?!\/\/[^/])/i.test(s) || /[\s<>\\]|%(?![a-f0-9]{2})/i.test(s))
+        return ['Invalid or unsafe URL'];
+    let u;try{u=new URL(/^www\./i.test(s)?'https://'+s:s,'https://example.org/')}catch{return ['Invalid URL']}
+    if(!/^https?:$/.test(u.protocol)) return problems;
+    const path=s.split('#')[0];
+    if(path.endsWith('?')) problems.push('Trailing ?');
+    if(/\?[^#]*\?/.test(path) && !/https?:\/\//i.test(u.search)) problems.push('Repeated ?');
+    if(/[&]$|\?&|&&/.test(path)) problems.push('Empty query parameter');
+    const keys=[...u.searchParams.keys()].filter(k=>/^(utm_.*|source|srsltid|gclid|fbclid|msclkid|dclid|gbraid|wbraid|mc_cid|mc_eid|_pos|_psq|_ss|_v|_sid|_fid)$/i.test(k));
+    if(keys.length) problems.push('Tracking or search parameters · '+keys.join(', '));
+    if(/^\/post\/blog(?:\/|$)/i.test(u.pathname) && /^(?:www\.)?auleatherx\.com$|^example\.org$/i.test(u.hostname))
+        problems.push('Check blog path · expected /blogs/post/');
+    if(/(^|\.)google\.com$/i.test(u.hostname) && u.pathname==='/url'){
+        const target=u.searchParams.get('q')||u.searchParams.get('url');
+        if(level<4 && target && /^https?:\/\//i.test(target)){
+            const inner=linkIssues(target,level+1);
+            if(inner.length) problems.push('Google redirect → '+target+' · '+inner.join(' · '));
+        }else problems.push('Check Google redirect');
+    }else if(!cleanURL(s) && !problems.length) problems.push('Link removed by converter');
+    return problems;
+}
+const modal=byId('linkModal'), review=byId('warnings');
+const acknowledged=new WeakMap();
+let pendingScan;
+const tracking=/^(utm_.*|source|srsltid|gclid|fbclid|msclkid|dclid|gbraid|wbraid|mc_cid|mc_eid|_pos|_psq|_ss|_v|_sid|_fid)$/i;
+function repair(raw){
+    let url=cleanURL(raw.trim());
+    if(!url || /^[?&]/.test(raw) && !url.startsWith('?')) return '';
+    const [base,hash='']=url.split(/#(.*)/s);
+    const [path,q='']=base.split(/\?(.*)/s);
+    const pairs=q.split('&').filter(p=>p && !tracking.test(new URLSearchParams(p).keys().next().value||''));
+    url=path.replace(/^(?:(https?:\/\/|\/\/|)((?:www\.)?auleatherx\.com))?\/post\/blog\//i,'$1$2/blogs/post/')+
+        (pairs.length?'?'+pairs.join('&'):'')+(hash?'#'+hash:'');
+    return linkIssues(url).length?'':url;
+}
+function auditLinks(open=true){
+    clearTimeout(pendingScan);
+    const results=[],list=byId('issueList');
+    function add(node,kind,raw,label,issues,fix,apply,offset=0,unlink){
+        if(!issues.length) return;
+        const key=JSON.stringify([kind,raw,label,offset]);
+        const seen=acknowledged.get(node)||new Set();
+        acknowledged.set(node,seen);
+        results.push({kind,raw,label,issues,fix,apply,unlink,key,seen});
+    }
+    for(const a of inputEditor.querySelectorAll(anchors)){
+        const {original:raw,title,text,status}=inspectLink(a);
+        const hide=status.startsWith('Hidden');
+        const issues=linkIssues(raw);
+        if(hide) issues.unshift('Hidden or empty anchor');
+        const fix=hide?'':repair(raw);
+        const unlink=()=>hide?a.remove():a.replaceWith(...a.childNodes);
+        add(a,hide?'Hidden link':'Hyperlink',raw,title,issues,fix,()=>{
+            if(!fix) return unlink();
+            a.dataset.originalHref=fix;
+            a.setAttribute('href',fix);
+            if(text===raw.trim()) a.textContent=fix;
+        },0,unlink);
+    }
+    // Map visible URLs back to the precise character range, including split inline spans.
+    let nodes=[],str='';
+    function flush(){
+        if(!str) return;
+        const owner=nodes[0].node, parts=nodes;
+        function point(i){
+            const p=parts.find(x=>x.end>i)||parts.at(-1);
+            return [p.node,i-p.start];
+        }
+        for(const m of str.matchAll(/(?:https?:\/\/|www\.|(?:^|(?<=[\s(]))\/(?:products|collections|pages|blogs|post)\/|[?&](?:utm_\w+|srsltid|_pos|gclid|fbclid)=)[^\s<>"'“”]*/gi)){
+            const raw=m[0].replace(/[.,!;:)\]]+$/,'');
+            const issues=linkIssues(raw);
+            if(!issues.length) continue;
+            const a=owner.parentElement.closest(anchors);
+            if(a && (a.dataset.originalHref??a.getAttribute('href'))?.trim()===raw) continue;
+            const fix=repair(raw), start=point(m.index),end=point(m.index+raw.length);
+            add(owner,a?'Displayed URL':'Direct URL',raw,'',issues,fix,()=>{
+                const r=document.createRange();
+                r.setStart(...start);r.setEnd(...end);r.deleteContents();
+                if(fix) r.insertNode(document.createTextNode(fix));
+            },m.index);
+        }
+        str='';nodes=[];
+    }
+    function visit(el){
+        for(const n of el.childNodes){
+            if(n.nodeType===3 && n.length){
+                nodes.push({node:n,start:str.length,end:str.length+n.length});str+=n.data;
+            }else if(n.nodeType===1){
+                const block=n.matches('a,p,div,li,br,tr,td,th,h1,h2,h3,h4,h5,h6,blockquote,pre');
+                if(block) flush();
+                if(!n.matches('script,style') && !(n.matches(anchors)&&inspectLink(n).status.startsWith('Hidden'))) visit(n);
+                if(block) flush();
+            }
+        }
+    }
+    visit(inputEditor);flush();
+    const scroll=list.scrollTop;
+    list.replaceChildren();
+    review.hidden=!results.length;
+    const count=results.filter(x=>!x.seen.has(x.key)).length;
+    byId('issueCount').textContent=results.length+' link warning'+(results.length===1?'':'s')+' · '+count+' to review';
+    byId('remaining').textContent=byId('issueCount').textContent;
+    function applyChange(fn){
+        fn();
+        output.value=checked('checkAhref')?linkReport():makeHTML(cleanedInput());
+        refreshPreview();
+        auditLinks(false);
+        if(!modal.open) showToast('Link updated');
+    }
+    for(const [i,x] of results.entries()){
+        const li=document.createElement('li');
+        function item(tag,text,parent=li){
+            const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
+        }
+        item('strong',(i+1)+'. '+x.kind+(x.label?' · '+x.label:''));
+        item('code',x.raw||'(empty href)');
+        item('div',x.issues.join(' · ')).className='reason';
+        item('div',x.fix?'After fix → '+x.fix:x.kind==='Hidden link'?'Remove hidden anchor':x.unlink?'Keep text only':'Remove invalid URL').className='result';
+        const bar=item('div','');bar.className='actions';
+        const label=item('label',x.fix?'Remove wrong part & fix link':'Remove link',bar);
+        const check=document.createElement('input');check.type='checkbox';label.prepend(check);
+        check.onchange=()=>{if(check.checked) applyChange(x.apply)};
+        if(x.fix && x.unlink){
+            const remove=item('button','Remove link',bar);remove.className='light';remove.onclick=()=>applyChange(x.unlink);
+        }
+        const ack=item('button',x.seen.has(x.key)?'✓ Acknowledged':'Acknowledge',bar);
+        ack.setAttribute('aria-pressed',String(x.seen.has(x.key)));
+        ack.onclick=()=>{
+            if(x.seen.has(x.key)) x.seen.delete(x.key);else x.seen.add(x.key);
+            auditLinks(false);
+            byId('issueList').children[i]?.querySelector('button:last-child')?.focus({preventScroll:true});
+        };
+        list.append(li);
+    }
+    if(!results.length && modal.open) modal.close();
+    if(open && count && !modal.open) modal.showModal();
+    list.scrollTop=scroll;
+    return results.length;
+}
+review.onclick=()=>{if(auditLinks(false))modal.showModal()};
 function linkReport(){
     const rows = [...inputEditor.querySelectorAll(anchors)].map(a=>{
         const {title,original,status,cleaned} = inspectLink(a);
@@ -442,6 +611,7 @@ function makeHTML(root){
     return lines.join(checked('prettyFormat')?'\n':'');
 }
 function convertContent(){
+    auditLinks();
     output.value=checked('checkAhref') ? linkReport() : makeHTML(cleanedInput());
     refreshPreview();
     showToast(checked('checkAhref') && !output.value ? 'No links found' : 'Converted');
@@ -462,13 +632,13 @@ function refreshPreview(){
 }
 async function copyOutput(){
     if(!output.value.trim()) convertContent();
-    if(!output.value) return;
+    if(!output.value || modal.open) return;
     try{await navigator.clipboard.writeText(output.value);showToast('Copied')}
     catch{output.select();showToast(document.execCommand('copy')?'Copied':'Press Ctrl+C to copy')}
 }
 function downloadOutput(){
     if(!output.value.trim()) convertContent();
-    if(!output.value) return;
+    if(!output.value || modal.open) return;
     const url=URL.createObjectURL(new Blob([output.value],{type:'text/html'}));
     const a=document.createElement('a');
     a.href=url;
@@ -481,18 +651,24 @@ function downloadOutput(){
 }
 function clearInput(){
     inputEditor.replaceChildren();
+    auditLinks();
     byId('fileInput').value='';
     output.value='';
     preview.replaceChildren();
     showToast('Cleared');
 }
 function plainHTML(text,paste){
+    if(/<a\s[^>]*href\s*=/i.test(text)) return text.replace(/\r?\n/g,'<br>');
     return text.replace(/\r\n?/g,'\n').split(/\n{2,}/).map(p=>'<p>'+(paste?escapeHTML(p).replace(/\n/g,'<br>'):escapeHTML(p.trim()))+'</p>').join('');
 }
-function changed(){
+function changed(event){
     output.value='';
     preview.replaceChildren();
-    if(checked('checkAhref')) convertContent();
+    byId('toast').style.display='none';
+    if(checked('checkAhref')){output.value=linkReport();refreshPreview()}
+    clearTimeout(pendingScan);
+    if(event?.type==='input') pendingScan=setTimeout(()=>auditLinks(),850);
+    else auditLinks();
 }
 byId('checkAhref').addEventListener('change',convertContent);
 byId('fileInput').addEventListener('change',async function(){
